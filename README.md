@@ -1,7 +1,6 @@
 <p align="center">
   <picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/banner-narrow-dark.svg" />
-    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="./assets/banner-narrow-light.svg" />
+    <source media="(max-width: 600px)" srcset="./assets/banner-narrow.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
     <img src="./assets/banner-light.svg" alt="ice345 — Resonance in Code. 小さな一歩を、確かな響きへ。" width="100%" />

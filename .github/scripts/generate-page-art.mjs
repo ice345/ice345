@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { LINE_GAP, measure, outline, svg, themes, verticalOutline } from "./card-kit.mjs";
+import { LINE_GAP, adaptiveStyle, adaptiveTheme, measure, outline, svg, themes, verticalOutline } from "./card-kit.mjs";
 
 export const headings = {
   about: "About Me",
@@ -44,9 +44,13 @@ function verse({ x, y, size, tracking, fill, drop }) {
 /**
  * Name, vertical line, one whole picture in a hairline frame, and the two voices, still apart.
  * The closing line at the foot of the page joins them.
+ *
+ * The narrow banner for phones is a single file that adapts to both themes: when a reader fixes GitHub to light or
+ * dark, GitHub rewrites every <source> whose media names a colour scheme and drops its max-width, so a narrow
+ * source per theme would also be shown on wide screens.
  */
 export function renderBanner(themeName, { narrow = false } = {}) {
-  const theme = themes[themeName];
+  const theme = narrow ? adaptiveTheme : themes[themeName];
   const width = narrow ? 420 : 840;
   const height = narrow ? 740 : 312;
   const end = narrow ? 250 : 400;
@@ -61,6 +65,7 @@ export function renderBanner(themeName, { narrow = false } = {}) {
   return svg({
     width,
     height,
+    style: narrow ? adaptiveStyle : "",
     title: `${NAME} — ${TAGLINE}`,
     description: `${FOCUS.join(" · ")}. ${CALL} ${VERSE.join("")}`,
     content: `<image ${frame} preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,${picture}"/><rect ${frame} fill="none" stroke="${theme.hair}"/>
@@ -94,12 +99,12 @@ export function renderClosing(themeName) {
 
 export function generatePageArt(directory = "assets") {
   mkdirSync(`${directory}/headings`, { recursive: true });
+  writeFileSync(`${directory}/banner-narrow.svg`, renderBanner(null, { narrow: true }));
   for (const themeName of Object.keys(themes)) {
     for (const [id, value] of Object.entries(headings)) {
       writeFileSync(`${directory}/headings/${id}-${themeName}.svg`, renderHeading(value, themeName));
     }
     writeFileSync(`${directory}/banner-${themeName}.svg`, renderBanner(themeName));
-    writeFileSync(`${directory}/banner-narrow-${themeName}.svg`, renderBanner(themeName, { narrow: true }));
     writeFileSync(`${directory}/closing-${themeName}.svg`, renderClosing(themeName));
   }
 }

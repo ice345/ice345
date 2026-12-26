@@ -31,6 +31,12 @@ export const themes = {
   },
 };
 
+/** Same roles as CSS variables, for one file that follows the reader's colour scheme by itself. */
+export const adaptiveTheme = Object.fromEntries(Object.keys(themes.light).map((role) => [role, `var(--${role})`]));
+const variables = (theme) => Object.entries(theme).map(([role, value]) => `--${role}:${value}`).join(";");
+export const adaptiveStyle =
+  `:root{${variables(themes.light)}}@media (prefers-color-scheme:dark){:root{${variables(themes.dark)}}}`;
+
 export const LINE_GAP = 15.6; // (1 − distance 0.35) × 24px
 
 const faces = JSON.parse(readFileSync(new URL("./glyphs.json", import.meta.url), "utf8"));
@@ -87,11 +93,11 @@ export function verticalOutline(value, { x, y, size, fill, tracking = 0.28 }) {
   }).join("");
 }
 
-export function svg({ width, height, title, description = "", content }) {
+export function svg({ width, height, title, description = "", style = "", content }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title${description ? " desc" : ""}">
   <title id="title">${escapeXml(title)}</title>${description ? `
   <desc id="desc">${escapeXml(description)}</desc>` : ""}
-  <style>text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, -apple-system, "Segoe UI", sans-serif; }</style>
+  <style>${style}text { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, -apple-system, "Segoe UI", sans-serif; }</style>
   ${content}
 </svg>
 `;

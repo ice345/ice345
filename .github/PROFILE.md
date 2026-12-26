@@ -8,6 +8,7 @@ The page follows the bluebird-design skill: the official リズと青い鳥 site
 
 - The banner shows two lines, *music* and *code*, still apart. The closing line at the foot of the page joins them (`distance=1`).
 - The banner picture is [assets/banner-picture.jpg](../assets/banner-picture.jpg), shown whole: no filter, fade or overlay. Its origin is unverified and it may be official art, so credit or replace it if that is settled.
+- Never put a width and `prefers-color-scheme` in the same `media`. When a reader fixes GitHub to light or dark, GitHub rewrites such a source and drops the width, so the phone banner fills wide screens. `banner-narrow.svg` is one file that adapts to both themes instead.
 - Colours live in `themes` in [card-kit.mjs](scripts/card-kit.mjs). They were emitted by the skill's `resolve.mjs`; change them there rather than in single cards.
 - No brass or gold: that is the stage of 響け！ユーフォニアム, not this film.
 

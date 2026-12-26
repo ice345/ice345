@@ -25,6 +25,12 @@ test("a card carries its project's facts in the colours of its theme", () => {
   for (const { title } of projects) assert.ok(measure(title, { size: 23, tracking: 0.03 }) < 376, title);
 });
 
+test("no source mixes a width with a colour scheme, which GitHub breaks for readers with a fixed theme", () => {
+  for (const [media] of readme.matchAll(/media="[^"]*"/g)) {
+    assert.ok(!(media.includes("width") && media.includes("prefers-color-scheme")), media);
+  }
+});
+
 test("generation writes every local image the README uses", () => {
   const directory = mkdtempSync(join(tmpdir(), "profile-art-"));
   try {
