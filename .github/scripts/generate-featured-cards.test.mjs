@@ -1,52 +1,38 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import {
-  generateFeaturedCards,
-  projects,
-  renderFeaturedCard,
-} from "./generate-featured-cards.mjs";
-import { themes } from "./generate-language-card.mjs";
+import { measure, themes } from "./card-kit.mjs";
+import { generateFeaturedCards, projects, renderFeaturedCard } from "./generate-featured-cards.mjs";
+import { generatePageArt } from "./generate-page-art.mjs";
 
-test("featured cards use the activity canvas and theme, with repository facts", () => {
-  const wrap = projects.find((project) => project.id === "markdown-table-wrap");
-  const shell = projects.find((project) => project.id === "anishell");
-  const dots = projects.find((project) => project.id === "dotfiles");
-  const anime = projects.find((project) => project.id === "anime-horizon");
-  const darkWrap = renderFeaturedCard(wrap, "dark");
-  const lightShell = renderFeaturedCard(shell, "light");
+const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
 
-  assert.match(darkWrap, /width="420"/);
-  assert.match(darkWrap, /height="210"/);
-  assert.match(darkWrap, /never auto-rewritten/);
-  assert.match(darkWrap, />Reader</);
-  assert.match(darkWrap, new RegExp(themes.dark.background));
-  assert.doesNotMatch(darkWrap, new RegExp(themes.light.background));
-
-  assert.match(lightShell, />63</);
-  assert.match(lightShell, /unit \+ integration tests/);
-  assert.match(lightShell, new RegExp(themes.light.background));
-
-  assert.match(renderFeaturedCard(dots, "dark"), />Linux</);
-  assert.match(renderFeaturedCard(anime, "dark"), /anime\.050626\.xyz/);
+test("the four featured projects are the ones the README links to", () => {
+  assert.deepEqual(projects.map(({ id }) => id),
+    ["markdown-table-wrap", "plume", "dotfiles", "anime-horizon"]);
+  for (const { id } of projects) assert.ok(readme.includes(`./assets/featured/${id}-light.svg`), id);
+  assert.doesNotMatch(readme, /anishell|bluebird|discord/i);
 });
 
-test("generation writes eight themed featured SVGs", () => {
-  const directory = mkdtempSync(join(tmpdir(), "featured-cards-"));
+test("a card carries its project's facts in the colours of its theme", () => {
+  const plume = projects.find(({ id }) => id === "plume");
+  const dark = renderFeaturedCard(plume, "dark");
+  assert.match(dark, /<title id="title">Plume<\/title>/);
+  assert.match(dark, /several coding agents/);
+  assert.ok(dark.includes(themes.dark.card) && !dark.includes(themes.light.blue));
+  for (const { title } of projects) assert.ok(measure(title, { size: 23, tracking: 0.03 }) < 376, title);
+});
+
+test("generation writes every local image the README uses", () => {
+  const directory = mkdtempSync(join(tmpdir(), "profile-art-"));
   try {
-    generateFeaturedCards(directory);
-    for (const project of projects) {
-      for (const theme of ["light", "dark"]) {
-        const svg = readFileSync(
-          `${directory}/${project.id}-${theme}.svg`,
-          "utf8",
-        );
-        assert.match(svg, /viewBox="0 0 420 210"/);
-        assert.match(svg, new RegExp(project.title.replaceAll(".", "\\.")));
-      }
-    }
+    generateFeaturedCards(`${directory}/featured`);
+    generatePageArt(directory);
+    const images = [...readme.matchAll(/"\.\/assets\/([^"]+)"/g)].map(([, path]) => path);
+    assert.ok(images.length > 30);
+    for (const image of images) assert.ok(existsSync(join(directory, image)), image);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

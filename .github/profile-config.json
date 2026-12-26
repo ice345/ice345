@@ -16,5 +16,24 @@
     "MDX",
     "CoffeeScript"
   ],
+  "excludedRepositories": [
+    "cs61a"
+  ],
+  "ignoredDirectories": [
+    "node_modules",
+    "vendor",
+    "third_party",
+    "duniverse",
+    "_opam",
+    "_build",
+    "site-packages",
+    ".venv",
+    "target",
+    "dist",
+    "libs",
+    "gen",
+    "stockfish",
+    "nvim/local"
+  ],
   "maxLanguages": 6
 }

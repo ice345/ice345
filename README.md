@@ -1,32 +1,26 @@
-<div align="center">
-  <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="./assets/resonance-banner-dark.svg"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="./assets/resonance-banner-light.svg"
-    />
-    <img
-      src="./assets/resonance-banner-light.svg"
-      alt="ice345 — Resonance in Code"
-      width="100%"
-    />
-  </picture>
-</div>
-
-<p align="center"><strong>Systems programming · Neovim · Open source · Anime discovery</strong></p>
-
 <p align="center">
-  <a href="https://github.com/ice345"><img alt="GitHub profile" src="https://img.shields.io/badge/GitHub-ice345-5D82B3?style=flat-square&amp;logo=github&amp;logoColor=white" /></a>
-  <a href="https://myblog.050626.xyz"><img alt="ICEのBlog" src="https://img.shields.io/badge/ICE%E3%81%AEBlog-Visit-D59AAD?style=flat-square" /></a>
-  <a href="https://anime.050626.xyz/"><img alt="Anime Horizon live site" src="https://img.shields.io/badge/Anime-Horizon-7FA6C9?style=flat-square&amp;logo=react&amp;logoColor=white" /></a>
-  <a href="https://discord.com/channels/@me"><img alt="Discord" src="https://img.shields.io/badge/Discord-Community-7FA6C9?style=flat-square&amp;logo=discord&amp;logoColor=white" /></a>
-  <a href="https://www.reddit.com/user/NoMessage4589/"><img alt="Reddit" src="https://img.shields.io/badge/Reddit-NoMessage4589-D6A64B?style=flat-square&amp;logo=reddit&amp;logoColor=white" /></a>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/banner-narrow-dark.svg" />
+    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="./assets/banner-narrow-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
+    <img src="./assets/banner-light.svg" alt="ice345 — Resonance in Code. 小さな一歩を、確かな響きへ。" width="100%" />
+  </picture>
 </p>
 
-## About Me
+<p align="center">
+  <a href="https://myblog.050626.xyz">ICEのBlog</a>  · 
+  <a href="https://anime.050626.xyz/">Anime Horizon</a>  · 
+  <a href="https://www.reddit.com/user/NoMessage4589/">Reddit</a>
+</p>
+
+<h3>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/about-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/about-light.svg" />
+    <img src="./assets/headings/about-light.svg" alt="About Me" />
+  </picture>
+</h3>
 
 Hi, I'm **ice345**. I build small tools around Neovim, systems programming, and anime discovery.
 
@@ -34,7 +28,13 @@ I focus on Rust and Lua, and I am currently exploring the Linux kernel, eBPF fun
 
 Away from the terminal, I enjoy Japanese animation and music—especially *響け！ユーフォニアム* and *リズと青い鳥*.
 
-## Current Movement · 現在の楽章
+<h3>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/movement-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/movement-light.svg" />
+    <img src="./assets/headings/movement-light.svg" alt="Current Movement · 現在の楽章" />
+  </picture>
+</h3>
 
 - **Linux kernel and eBPF fundamentals** — learning how systems behave beneath user space.
 - **Rust systems programming** — exploring ownership, concurrency, processes, and command-line tools.
@@ -42,191 +42,133 @@ Away from the terminal, I enjoy Japanese animation and music—especially *響�
 - **Open-source collaboration** — practicing issue discussion, review, pull requests, documentation, and releases.
 - **Anime discovery and recommendation tools** — working with seasonal data, local caching, and recommendation experiments.
 
-## Featured Projects
+<h3>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/projects-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/projects-light.svg" />
+    <img src="./assets/headings/projects-light.svg" alt="Featured Projects" />
+  </picture>
+</h3>
 
 <p align="center">
   <a href="https://github.com/ice345/markdown-table-wrap.nvim">
     <picture>
-      <source
-        media="(prefers-color-scheme: dark)"
-        srcset="./assets/featured/markdown-table-wrap-dark.svg"
-      />
-      <source
-        media="(prefers-color-scheme: light)"
-        srcset="./assets/featured/markdown-table-wrap-light.svg"
-      />
-      <img
-        src="./assets/featured/markdown-table-wrap-light.svg"
-        alt="markdown-table-wrap.nvim — wraps Markdown pipe tables in Neovim without rewriting source"
-        width="390"
-      />
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/markdown-table-wrap-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/markdown-table-wrap-light.svg" />
+      <img src="./assets/featured/markdown-table-wrap-light.svg" alt="markdown-table-wrap.nvim — wraps Markdown pipe tables in Neovim without rewriting source" width="410" />
     </picture>
   </a>
-  <a href="https://github.com/ice345/anishell">
+  <a href="https://github.com/ice345/plume">
     <picture>
-      <source
-        media="(prefers-color-scheme: dark)"
-        srcset="./assets/featured/anishell-dark.svg"
-      />
-      <source
-        media="(prefers-color-scheme: light)"
-        srcset="./assets/featured/anishell-light.svg"
-      />
-      <img
-        src="./assets/featured/anishell-light.svg"
-        alt="AniShell — a Unix shell in Rust with pipes, redirects, and tests"
-        width="390"
-      />
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/plume-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/plume-light.svg" />
+      <img src="./assets/featured/plume-light.svg" alt="Plume — a Rust desktop workbench for running several coding agents" width="410" />
     </picture>
   </a>
-</p>
-
-<p align="center">
   <a href="https://github.com/ice345/dotfiles">
     <picture>
-      <source
-        media="(prefers-color-scheme: dark)"
-        srcset="./assets/featured/dotfiles-dark.svg"
-      />
-      <source
-        media="(prefers-color-scheme: light)"
-        srcset="./assets/featured/dotfiles-light.svg"
-      />
-      <img
-        src="./assets/featured/dotfiles-light.svg"
-        alt="dotfiles — chezmoi-managed Linux and macOS configuration"
-        width="390"
-      />
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/dotfiles-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/dotfiles-light.svg" />
+      <img src="./assets/featured/dotfiles-light.svg" alt="dotfiles — chezmoi-managed Linux and macOS configuration" width="410" />
     </picture>
   </a>
-  <a href="https://github.com/ice345/Anime-horizon_pro">
+  <a href="https://github.com/ice345/anime-horizon">
     <picture>
-      <source
-        media="(prefers-color-scheme: dark)"
-        srcset="./assets/featured/anime-horizon-dark.svg"
-      />
-      <source
-        media="(prefers-color-scheme: light)"
-        srcset="./assets/featured/anime-horizon-light.svg"
-      />
-      <img
-        src="./assets/featured/anime-horizon-light.svg"
-        alt="Anime Horizon — seasonal anime guide with AniList data and a live site"
-        width="390"
-      />
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/anime-horizon-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/anime-horizon-light.svg" />
+      <img src="./assets/featured/anime-horizon-light.svg" alt="Anime Horizon — seasonal anime guide with AniList data and a live site" width="410" />
     </picture>
   </a>
 </p>
 
 <p align="center"><sub>Anime Horizon · <a href="https://anime.050626.xyz/">live site ↗</a></sub></p>
 
-## Languages & Tools
-
-<div align="center">
-  <p><strong>Languages · used and learning</strong></p>
+<h3>
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://skillicons.dev/icons?i=rust%2Clua%2Cpy%2Cc%2Cocaml%2Cbash%2Cmd&amp;theme=dark&amp;perline=7"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://skillicons.dev/icons?i=rust%2Clua%2Cpy%2Cc%2Cocaml%2Cbash%2Cmd&amp;theme=light&amp;perline=7"
-    />
-    <img
-      src="https://skillicons.dev/icons?i=rust%2Clua%2Cpy%2Cc%2Cocaml%2Cbash%2Cmd&amp;theme=light&amp;perline=7"
-      alt="Rust, Lua, Python, C, OCaml, Bash, and Markdown"
-    />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/tools-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/tools-light.svg" />
+    <img src="./assets/headings/tools-light.svg" alt="Languages &amp; Tools" />
   </picture>
+</h3>
 
-  <p><strong>Environment · workflow</strong></p>
-  <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://skillicons.dev/icons?i=linux%2Carch%2Capple%2Cneovim%2Cvscode%2Cgit%2Cgithub%2Cgithubactions%2Cdocker&amp;theme=dark&amp;perline=9"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://skillicons.dev/icons?i=linux%2Carch%2Capple%2Cneovim%2Cvscode%2Cgit%2Cgithub%2Cgithubactions%2Cdocker&amp;theme=light&amp;perline=9"
-    />
-    <img
-      src="https://skillicons.dev/icons?i=linux%2Carch%2Capple%2Cneovim%2Cvscode%2Cgit%2Cgithub%2Cgithubactions%2Cdocker&amp;theme=light&amp;perline=9"
-      alt="Linux, Arch Linux, macOS, Neovim, VS Code, Git, GitHub, GitHub Actions, and Docker"
-    />
-  </picture>
-</div>
+<p align="center">
+  <strong>Languages</strong><br />
+  Rust  ·  Go  ·  Lua  ·  Python  ·  C  ·  OCaml  ·  Bash  ·  Markdown
+</p>
+
+<p align="center">
+  <strong>Environment</strong><br />
+  Linux  ·  Arch Linux  ·  macOS  ·  Neovim  ·  VS Code  ·  Git  ·  GitHub Actions  ·  Docker
+</p>
 
 <p align="center"><sub>Current study focus: Linux kernel · eBPF · systems programming · OCaml</sub></p>
 
-## GitHub Activity
+<h3>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/activity-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/activity-light.svg" />
+    <img src="./assets/headings/activity-light.svg" alt="GitHub Activity" />
+  </picture>
+</h3>
 
 <p align="center">
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-overview-dark.svg?v=2"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-overview-light.svg?v=2"
-    />
-    <img
-      src="https://raw.githubusercontent.com/ice345/ice345/output/github-overview-light.svg?v=2"
-      alt="GitHub overview showing original repositories, stars, commits, and pull requests"
-      width="390"
-    />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-overview-dark.svg?v=3" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-overview-light.svg?v=3" />
+    <img src="https://raw.githubusercontent.com/ice345/ice345/output/github-overview-light.svg?v=3" alt="GitHub overview showing original repositories, stars, commits, and pull requests" width="410" />
   </picture>
-
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-languages-dark.svg?v=2"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-languages-light.svg?v=2"
-    />
-    <img
-      src="https://raw.githubusercontent.com/ice345/ice345/output/github-languages-light.svg?v=2"
-      alt="Selected programming language distribution, excluding frontend languages"
-      width="390"
-    />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-languages-dark.svg?v=3" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-languages-light.svg?v=3" />
+    <img src="https://raw.githubusercontent.com/ice345/ice345/output/github-languages-light.svg?v=3" alt="Programming languages by share of my own source code, public and private repositories, excluding frontend languages" width="410" />
   </picture>
 </p>
 
-## Contribution Snake
-
-<div align="center">
+<h3>
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-snake-dark.svg"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-snake-light.svg"
-    />
-    <img
-      src="https://raw.githubusercontent.com/ice345/ice345/output/github-snake-light.svg"
-      alt="ice345 contribution graph with a blue and brass snake animation"
-      width="100%"
-    />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/snake-light.svg" />
+    <img src="./assets/headings/snake-light.svg" alt="Contribution Snake" />
   </picture>
-</div>
+</h3>
 
-## Favorite Works
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-snake-dark.svg?v=3" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ice345/ice345/output/github-snake-light.svg?v=3" />
+    <img src="https://raw.githubusercontent.com/ice345/ice345/output/github-snake-light.svg?v=3" alt="ice345 contribution graph with a blue snake animation" width="100%" />
+  </picture>
+</p>
 
-- 響け！ユーフォニアム
-- リズと青い鳥
-- やはり俺の青春ラブコメはまちがっている
-- 青春ブタ野郎
-- 古典部
-- カタオモイ
-- 願い〜あの頃のキミへ〜
-- NIGHT DANCE
-- Anytime Anywhere
-- クズり念
+<h3>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/headings/favorites-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/headings/favorites-light.svg" />
+    <img src="./assets/headings/favorites-light.svg" alt="Favorite Works" />
+  </picture>
+</h3>
 
-Finding resonance between anime, music, systems, and code.
+<p align="center">
+  <strong>Stories</strong><br />
+  響け！ユーフォニアム  ·  リズと青い鳥<br />
+  やはり俺の青春ラブコメはまちがっている<br />
+  青春ブタ野郎  ·  古典部
+</p>
 
-<p align="center"><sub>小さな一歩を、確かな響きへ。</sub></p>
+<p align="center">
+  <strong>Songs</strong><br />
+  カタオモイ  ·  願い〜あの頃のキミへ〜  ·  NIGHT DANCE<br />
+  Anytime Anywhere  ·  クズり念
+</p>
+
+<br />
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/closing-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/closing-light.svg" />
+    <img src="./assets/closing-light.svg" alt="music and code, now on one line" width="410" />
+  </picture>
+</p>
+
+<p align="center">——Finding resonance between anime, music, systems, and code——</p>

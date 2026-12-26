@@ -1,33 +1,64 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { escapeXml, outline, svg, themes } from "./card-kit.mjs";
 
 const owner = process.env.GITHUB_OWNER || "ice345";
-const token = process.env.GITHUB_TOKEN;
 const config = JSON.parse(
   readFileSync(new URL("../profile-config.json", import.meta.url), "utf8"),
 );
 
-const languageColors = {
-  Lua: "#5D82B3",
-  Rust: "#DEA584",
-  Shell: "#92AA87",
-  Python: "#3572A5",
-  C: "#8C9EB2",
-  OCaml: "#C69B63",
-  Other: "#B1BDC4",
+// Which languages a file may count towards. Languages without an entry here never reach the card.
+const languagesByExtension = {
+  asm: ["Assembly"], astro: ["Astro"], bash: ["Shell"], c: ["C"], cc: ["C++"], clj: ["Clojure"],
+  cpp: ["C++"], cs: ["C#"], css: ["CSS"], cxx: ["C++"], dart: ["Dart"], el: ["Emacs Lisp"], erl: ["Erlang"],
+  ex: ["Elixir"], exs: ["Elixir"], fish: ["Shell"], frag: ["GLSL"], fs: ["F#"], glsl: ["GLSL"], go: ["Go"],
+  h: ["C", "C++", "Objective-C"], hpp: ["C++"], hs: ["Haskell"], html: ["HTML"], java: ["Java"], jl: ["Julia"],
+  js: ["JavaScript"], jsx: ["JavaScript", "JSX"], kt: ["Kotlin"], kts: ["Kotlin"], lua: ["Lua"], m: ["Objective-C"],
+  mjs: ["JavaScript"], ml: ["OCaml"], mli: ["OCaml"], mts: ["TypeScript"], nix: ["Nix"], pl: ["Perl"], ps1: ["PowerShell"],
+  py: ["Python"], rb: ["Ruby"], rs: ["Rust"], s: ["Assembly"], scala: ["Scala"], scm: ["Scheme"], scss: ["SCSS"],
+  sh: ["Shell"], svelte: ["Svelte"], swift: ["Swift"], ts: ["TypeScript"], tsx: ["TypeScript", "TSX"],
+  vim: ["Vim Script"], vue: ["Vue"], zig: ["Zig"], zsh: ["Shell"],
 };
 
-export function selectOriginalRepositories(repositories, account) {
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+export function selectOriginalRepositories(repositories, account, { includePrivate = false } = {}) {
   return repositories.filter(
     (repository) =>
       !repository.fork &&
       !repository.archived &&
-      !repository.private &&
-      repository.owner.login.toLowerCase() === account.toLowerCase() &&
-      repository.name.toLowerCase() !== account.toLowerCase(),
+      (includePrivate || !repository.private) &&
+      sameName(repository.owner.login, account) &&
+      !sameName(repository.name, account),
   );
 }
 
+export function isIgnored(path, ignoredDirectories) {
+  const folder = `/${path.toLowerCase()}`;
+  return ignoredDirectories.some((directory) => folder.includes(`/${directory.toLowerCase()}/`));
+}
+
+/**
+ * GitHub's byte counts include committed dependencies (OCaml_Study holds 11 MB of other people's OCaml), while
+ * the file tree alone includes files GitHub already leaves out. The smaller of the two is the owner's own code.
+ */
+export function ownLanguages(languages, files, ignoredDirectories) {
+  const own = {};
+  for (const { path, size } of files) {
+    if (isIgnored(path, ignoredDirectories)) continue;
+    const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
+    for (const language of languagesByExtension[extension] || []) {
+      own[language] = (own[language] || 0) + size;
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(languages)
+      .map(([language, bytes]) => [language, Math.min(bytes, own[language] || 0)])
+      .filter(([, bytes]) => bytes > 0),
+  );
+}
+
+/** Ranked [language, bytes] pairs; a last ["Other", bytes, names] row holds whatever does not fit. */
 export function aggregateLanguages(results, excludedLanguages, maxLanguages = 6) {
   if (!Number.isInteger(maxLanguages) || maxLanguages < 2 || maxLanguages > 6) {
     throw new Error("maxLanguages must be an integer between 2 and 6");
@@ -48,110 +79,63 @@ export function aggregateLanguages(results, excludedLanguages, maxLanguages = 6)
     (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
   );
   if (entries.length <= maxLanguages) return entries;
+  const rest = entries.slice(maxLanguages - 1);
   return [
     ...entries.slice(0, maxLanguages - 1),
-    ["Other", entries.slice(maxLanguages - 1).reduce((sum, [, bytes]) => sum + bytes, 0)],
+    ["Other", rest.reduce((sum, [, bytes]) => sum + bytes, 0), rest.map(([language]) => language)],
   ];
 }
 
-export const themes = {
-  light: {
-    background: "#F8FAF7",
-    border: "#DCE8D3",
-    title: "#252B46",
-    text: "#334462",
-    muted: "#718096",
-    track: "#E8EEF0",
-    accent: "#D6A64B",
-  },
-  dark: {
-    background: "#252B46",
-    border: "#334462",
-    title: "#E9EEF3",
-    text: "#D8E1EA",
-    muted: "#A6B5C5",
-    track: "#334462",
-    accent: "#E6BD68",
-  },
-};
-
-function escapeXml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-function apiHeaders() {
+async function request(path, token) {
   const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "ice345-profile-readme",
   };
-
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`https://api.github.com${path}`, { headers });
+  if (!response.ok && response.status !== 409) {
+    // Workflow logs are public: never print a path, it can hold the name of a private repository.
+    throw new Error(`GitHub API returned ${response.status} for a ${path.split(/[/?]/)[1]} request`);
   }
-
-  return headers;
+  return response;
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, { headers: apiHeaders() });
+const fetchJson = async (path, token) => (await request(path, token)).json();
 
-  if (!response.ok) {
-    throw new Error(`GitHub API returned ${response.status} for ${url}`);
-  }
-
-  return response.json();
-}
-
-async function getLanguages(repository) {
-  return fetchJson(
-    `https://api.github.com/repos/${owner}/${repository}/languages`,
-  );
-}
-
-async function getPublicRepositories() {
-  const allRepositories = [];
-
+async function listRepositories(path, token) {
+  const repositories = [];
   for (let page = 1; ; page += 1) {
-    const batch = await fetchJson(
-      `https://api.github.com/users/${owner}/repos?type=owner&sort=updated&per_page=100&page=${page}`,
-    );
-    allRepositories.push(...batch);
-
-    if (batch.length < 100) {
-      return allRepositories;
-    }
+    const batch = await fetchJson(`${path}&per_page=100&page=${page}`, token);
+    repositories.push(...batch);
+    if (batch.length < 100) return repositories;
   }
 }
 
-async function getCommitCount(repository, since) {
-  const params = new URLSearchParams({
-    author: owner,
-    since,
-    per_page: "1",
-  });
-  const url = `https://api.github.com/repos/${owner}/${repository}/commits?${params}`;
-  const response = await fetch(url, { headers: apiHeaders() });
+async function getOwnLanguages(repository, token) {
+  const base = `/repos/${owner}/${repository.name}`;
+  const languages = await fetchJson(`${base}/languages`, token);
+  const excluded = config.excludedLanguages.map((language) => language.toLowerCase());
+  if (Object.keys(languages).every((language) => excluded.includes(language.toLowerCase()))) return {};
 
-  if (response.status === 409) {
-    return 0;
+  const tree = await fetchJson(
+    `${base}/git/trees/${encodeURIComponent(repository.default_branch)}?recursive=1`, token,
+  );
+  if (tree.truncated) {
+    throw new Error("A repository has too many files for one tree request; its languages cannot be checked");
   }
+  const files = (tree.tree || []).filter((entry) => entry.type === "blob");
+  return ownLanguages(languages, files, config.ignoredDirectories);
+}
 
-  if (!response.ok) {
-    throw new Error(
-      `GitHub API returned ${response.status} while counting commits in ${repository}`,
-    );
-  }
+async function getCommitCount(repository, since, token) {
+  const params = new URLSearchParams({ author: owner, since, per_page: "1" });
+  const response = await request(`/repos/${owner}/${repository}/commits?${params}`, token);
+  if (response.status === 409) return 0;
 
   const commits = await response.json();
   const link = response.headers.get("link") || "";
   const lastPage = link.match(/[?&]page=(\d+)>; rel="last"/);
-
   return lastPage ? Number(lastPage[1]) : commits.length;
 }
 
@@ -173,119 +157,126 @@ async function mapWithConcurrency(items, limit, callback) {
   return results;
 }
 
-async function getPullRequestCount(sinceDate) {
-  const query = `author:${owner} type:pr created:>=${sinceDate}`;
-  const params = new URLSearchParams({ q: query, per_page: "1" });
-  const result = await fetchJson(
-    `https://api.github.com/search/issues?${params}`,
-  );
-
-  return result.total_count;
-}
-
-async function getOverviewStats(originalRepositories) {
-  const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
-  const sinceIso = since.toISOString();
-  const sinceDate = sinceIso.slice(0, 10);
+async function getOverviewStats(repositories, token) {
+  const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
   const commitCounts = await mapWithConcurrency(
-    originalRepositories,
-    4,
-    (repository) => getCommitCount(repository.name, sinceIso),
+    repositories, 4, (repository) => getCommitCount(repository.name, since, token),
   );
+  const query = new URLSearchParams({
+    q: `author:${owner} type:pr is:public created:>=${since.slice(0, 10)}`,
+    per_page: "1",
+  });
 
   return {
-    stars: originalRepositories.reduce(
-      (sum, repository) => sum + repository.stargazers_count,
-      0,
-    ),
-    repositories: originalRepositories.length,
+    stars: repositories.reduce((sum, repository) => sum + repository.stargazers_count, 0),
+    repositories: repositories.length,
     commits: commitCounts.reduce((sum, count) => sum + count, 0),
-    pullRequests: await getPullRequestCount(sinceDate),
+    pullRequests: (await fetchJson(`/search/issues?${query}`, token)).total_count,
   };
 }
 
-function formatNumber(value) {
-  return Number(value).toLocaleString("en-US");
-}
+const CARD = { width: 420, height: 226 };
+const text = (x, y, size, fill, value) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}">${escapeXml(value)}</text>`;
 
-function cardFrame(themeName, title, description, content) {
+function card(themeName, title, description, content) {
   const theme = themes[themeName];
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="210" viewBox="0 0 420 210" role="img" aria-labelledby="title desc">
-  <title id="title">${escapeXml(title)}</title>
-  <desc id="desc">${escapeXml(description)}</desc>
-  <style>
-    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .heading { fill: ${theme.title}; font-size: 19px; font-weight: 650; }
-    .label { fill: ${theme.text}; font-size: 14px; }
-    .percent { fill: ${theme.muted}; font-size: 13px; font-variant-numeric: tabular-nums; }
-    .metric { fill: ${theme.title}; font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  </style>
-  <rect x="0.5" y="0.5" width="419" height="209" rx="14" fill="${theme.background}" stroke="${theme.border}" />
-  <path d="M24 30 H38" stroke="${theme.accent}" stroke-width="3" stroke-linecap="round" />
-  <text x="48" y="36" class="heading">${escapeXml(title)}</text>
-  ${content}
-</svg>
-`;
+  return svg({
+    ...CARD,
+    title,
+    description,
+    content: `<rect width="${CARD.width}" height="${CARD.height}" fill="${theme.glass}"/>
+  ${outline(title, { x: 24, y: 36, size: 18, fill: theme.blue, tracking: 0.06 })}
+  ${content}`,
+  });
 }
 
+/** Five languages on the five lines of a staff: the further right the note, the larger the share. */
 export function renderCard(entries, themeName) {
   const theme = themes[themeName];
+  const title = "Programming Languages";
   if (entries.length === 0) {
-    return cardFrame(themeName, "Programming Languages", "No language data remains after filtering.",
-      '<text x="24" y="113" class="label">No matching language data yet.</text>');
+    return card(themeName, title, "No language data remains after filtering.",
+      text(24, 113, 14, theme.ink, "No matching language data yet."));
   }
-  const totalBytes = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
-  let offset = 24;
-  const segments = entries.map(([language, bytes]) => {
-    const width = (bytes / totalBytes) * 372;
-    const segment = `<rect x="${offset.toFixed(3)}" y="62" width="${width.toFixed(3)}" height="12" fill="${languageColors[language] || "#7FA6C9"}" />`;
-    offset += width;
-    return segment;
-  }).join("");
-  const legend = entries.map(([language, bytes], index) => {
-    const x = 24 + (index % 2) * 196;
-    const y = 111 + Math.floor(index / 2) * 35;
-    return `
-    <circle cx="${x + 4}" cy="${y - 5}" r="4" fill="${languageColors[language] || "#7FA6C9"}" />
-    <text x="${x + 16}" y="${y}" class="label">${escapeXml(language)}</text>
-    <text x="${x + 174}" y="${y}" class="percent" text-anchor="end">${((bytes / totalBytes) * 100).toFixed(1)}%</text>`;
-  }).join("");
-  return cardFrame(themeName, "Programming Languages",
-    "Language byte share in original public repositories after configured exclusions; not a measure of proficiency.",
-    `<defs><clipPath id="bar"><rect x="24" y="62" width="372" height="12" rx="6" /></clipPath></defs>
-    <rect x="24" y="62" width="372" height="12" rx="6" fill="${theme.track}" />
-    <g clip-path="url(#bar)">${segments}</g>${legend}`);
+  const total = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
+  const share = (bytes) => `${((bytes / total) * 100).toFixed(1)}%`;
+  const other = entries.find((entry) => entry[2]);
+  const rows = entries.filter((entry) => !entry[2]);
+
+  const left = 112;
+  const right = 334;
+  const top = 64;
+  const gap = Math.min(26, 108 / Math.max(1, rows.length - 1));
+  const bottom = top + gap * (rows.length - 1);
+  const reach = (right - left - 24) / Math.max(...rows.map(([, bytes]) => bytes));
+
+  const staff = rows.map(([language, bytes], index) => {
+    const y = top + index * gap;
+    const x = (left + bytes * reach).toFixed(1);
+    return `<path d="M${left} ${y}H${right}" stroke="${theme.control}" stroke-opacity=".45"/>
+  <path d="M${left} ${y}H${x}" stroke="${theme.blue}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${theme.blue}"/>
+  ${text(24, y + 5, 14, theme.ink, language)}
+  ${outline(share(bytes), { x: 396, y: y + 6, size: 19, fill: theme.ink, face: "figures", anchor: "end" })}`;
+  }).join("\n  ");
+  const bars = `<path d="M${left} ${top}V${bottom}M${right - 4} ${top}V${bottom}" stroke="${theme.control}"/><path d="M${right} ${top}V${bottom}" stroke="${theme.control}" stroke-width="2"/>`;
+  const names = other ? other[2].slice(0, 3).join(", ") + (other[2].length > 3 ? " …" : "") : "";
+  const note = other ? text(24, 206, 13, theme.muted, `Other ${share(other[1])}: ${names}`) : "";
+
+  return card(themeName, title,
+    `${rows.map(([language, bytes]) => `${language} ${share(bytes)}`).join(", ")}${other ? `, other ${share(other[1])} (${other[2].join(", ")})` : ""}. Share of source bytes in original repositories, without bundled third-party code and frontend languages; not a measure of proficiency.`,
+    `${bars}
+  ${staff}
+  ${note}`);
 }
 
 export function renderOverviewCard(stats, themeName) {
   const theme = themes[themeName];
-  const metrics = [
-    [formatNumber(stats.stars), "Stars earned"],
-    [formatNumber(stats.repositories), "Original repos"],
-    [formatNumber(stats.commits), "Commits · 12 mo"],
-    [formatNumber(stats.pullRequests), "PRs opened · 12 mo"],
+  const rows = [
+    ["Stars", "on public repositories", stats.stars],
+    ["Repositories", "original and public", stats.repositories],
+    ["Commits", "public, last 12 months", stats.commits],
+    ["Pull requests", "public, last 12 months", stats.pullRequests],
   ];
-  const metricMarkup = metrics.map(([value, label], index) => {
-    const x = 24 + (index % 2) * 196;
-    const y = 91 + Math.floor(index / 2) * 72;
-    return `
-    <text x="${x}" y="${y}" class="metric">${escapeXml(value)}</text>
-    <text x="${x}" y="${y + 22}" class="label">${escapeXml(label)}</text>`;
-  }).join("");
-  return cardFrame(themeName, "GitHub Overview",
-    `Public original repositories, stars, commits, and pull requests for ${owner}.`,
-    `<path d="M24 130 H396" stroke="${theme.border}" />${metricMarkup}`);
+  const content = rows.map(([label, note, value], index) => {
+    const y = 72 + index * 42;
+    const rule = index < rows.length - 1 ? `<path d="M24 ${y + 15}H396" stroke="${theme.control}" stroke-opacity=".35"/>` : "";
+    return `${outline(label, { x: 24, y, size: 15, fill: theme.ink, tracking: 0.04 })}
+  ${text(146, y, 13, theme.muted, note)}
+  ${outline(Number(value).toLocaleString("en-US"), { x: 396, y: y + 2, size: 28, fill: theme.ink, face: "figures", anchor: "end" })}${rule}`;
+  }).join("\n  ");
+  return card(themeName, "GitHub Overview",
+    `${rows.map(([label, note, value]) => `${label} ${note}: ${value}`).join("; ")}.`, content);
 }
 
 export async function generateCards() {
-  const publicRepositories = await getPublicRepositories();
-  const originalRepositories = selectOriginalRepositories(publicRepositories, owner);
-  const results = await mapWithConcurrency(
-    originalRepositories, 4, ({ name }) => getLanguages(name),
+  const publicToken = process.env.GITHUB_TOKEN;
+  const statsToken = process.env.PROFILE_STATS_TOKEN;
+
+  const publicRepositories = selectOriginalRepositories(
+    await listRepositories(`/users/${owner}/repos?type=owner&sort=updated`, publicToken), owner,
   );
+  let languageRepositories = publicRepositories;
+  if (statsToken) {
+    languageRepositories = selectOriginalRepositories(
+      await listRepositories("/user/repos?affiliation=owner&sort=updated", statsToken), owner, { includePrivate: true },
+    );
+    if (!languageRepositories.some((repository) => repository.private)) {
+      console.log("::warning::PROFILE_STATS_TOKEN reaches no private repository; check its repository access.");
+    }
+  } else {
+    console.log("::warning::PROFILE_STATS_TOKEN is not set; the language card covers public repositories only.");
+  }
+  languageRepositories = languageRepositories.filter(
+    ({ name }) => !config.excludedRepositories.some((excluded) => sameName(excluded, name)),
+  );
+
+  const [results, overviewStats] = await Promise.all([
+    mapWithConcurrency(languageRepositories, 4,
+      (repository) => getOwnLanguages(repository, statsToken || publicToken)),
+    getOverviewStats(publicRepositories, publicToken),
+  ]);
   const entries = aggregateLanguages(results, config.excludedLanguages, config.maxLanguages);
-  const overviewStats = await getOverviewStats(originalRepositories);
 
   // Fetch all data before writing so a failed API request cannot publish a partial set.
   mkdirSync("dist", { recursive: true });
@@ -293,8 +284,7 @@ export async function generateCards() {
     writeFileSync(`dist/github-languages-${theme}.svg`, renderCard(entries, theme));
     writeFileSync(`dist/github-overview-${theme}.svg`, renderOverviewCard(overviewStats, theme));
   }
-  console.log(`Generated activity cards from ${originalRepositories.length} original public repositories.`);
-  console.log(`Displayed languages: ${entries.map(([language]) => language).join(", ") || "none"}`);
+  console.log(`Languages: ${entries.map(([language]) => language).join(", ") || "none"}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

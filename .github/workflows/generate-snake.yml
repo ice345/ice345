@@ -27,21 +27,23 @@ jobs:
           persist-credentials: false
 
       - name: Check language filtering and card generation
-        run: node --test .github/scripts/generate-language-card.test.mjs
+        run: node --test .github/scripts/*.test.mjs
 
       - name: Generate GitHub activity cards
         run: node .github/scripts/generate-language-card.mjs
         env:
           GITHUB_OWNER: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Read-only token that also reaches private repositories; see .github/PROFILE.md.
+          PROFILE_STATS_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
 
       - name: Generate light and dark snake SVGs
         uses: Platane/snk/svg-only@v3.5.0
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake-light.svg?color_snake=#D6A64B&color_dots=#F8FAF7,#DCE8D3,#A9D8E8,#7FA6C9,#5D82B3
-            dist/github-snake-dark.svg?color_snake=#E6BD68&color_dots=#252B46,#334462,#4E6686,#7FA6C9,#B8D5E8
+            dist/github-snake-light.svg?color_snake=#006bca&color_dots=#eef3f5,#d1fcff,#9ce9ff,#6dd6f4,#3fb0dc
+            dist/github-snake-dark.svg?color_snake=#8fcff0&color_dots=#161f2b,#21405c,#2e6690,#3f86b3,#5fb4de
 
       - name: Publish profile SVGs to the output branch
         uses: peaceiris/actions-gh-pages@v4.1.0
