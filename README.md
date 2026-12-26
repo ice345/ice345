@@ -51,34 +51,10 @@ Away from the terminal, I enjoy Japanese animation and music—especially *響�
 </h3>
 
 <p align="center">
-  <a href="https://github.com/ice345/markdown-table-wrap.nvim">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/markdown-table-wrap-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/markdown-table-wrap-light.svg" />
-      <img src="./assets/featured/markdown-table-wrap-light.svg" alt="markdown-table-wrap.nvim — wraps Markdown pipe tables in Neovim without rewriting source" width="410" />
-    </picture>
-  </a>
-  <a href="https://github.com/ice345/plume">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/plume-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/plume-light.svg" />
-      <img src="./assets/featured/plume-light.svg" alt="Plume — a Rust desktop workbench for running several coding agents" width="410" />
-    </picture>
-  </a>
-  <a href="https://github.com/ice345/dotfiles">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/dotfiles-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/dotfiles-light.svg" />
-      <img src="./assets/featured/dotfiles-light.svg" alt="dotfiles — chezmoi-managed Linux and macOS configuration" width="410" />
-    </picture>
-  </a>
-  <a href="https://github.com/ice345/anime-horizon">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/featured/anime-horizon-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="./assets/featured/anime-horizon-light.svg" />
-      <img src="./assets/featured/anime-horizon-light.svg" alt="Anime Horizon — seasonal anime guide with AniList data and a live site" width="410" />
-    </picture>
-  </a>
+  <a href="https://github.com/ice345/markdown-table-wrap.nvim"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/featured/markdown-table-wrap-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/featured/markdown-table-wrap-light.svg" /><img src="./assets/featured/markdown-table-wrap-light.svg" alt="markdown-table-wrap.nvim — wraps Markdown pipe tables in Neovim without rewriting source" width="410" /></picture></a>
+  <a href="https://github.com/ice345/plume"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/featured/plume-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/featured/plume-light.svg" /><img src="./assets/featured/plume-light.svg" alt="Plume — a Rust desktop workbench for running several coding agents" width="410" /></picture></a>
+  <a href="https://github.com/ice345/dotfiles"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/featured/dotfiles-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/featured/dotfiles-light.svg" /><img src="./assets/featured/dotfiles-light.svg" alt="dotfiles — chezmoi-managed Linux and macOS configuration" width="410" /></picture></a>
+  <a href="https://github.com/ice345/anime-horizon"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/featured/anime-horizon-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/featured/anime-horizon-light.svg" /><img src="./assets/featured/anime-horizon-light.svg" alt="Anime Horizon — seasonal anime guide with AniList data and a live site" width="410" /></picture></a>
 </p>
 
 <p align="center"><sub>Anime Horizon · <a href="https://anime.050626.xyz/">live site ↗</a></sub></p>
